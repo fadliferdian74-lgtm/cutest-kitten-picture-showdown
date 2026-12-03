@@ -22,8 +22,22 @@ import sys
 from pathlib import Path
 
 MAX_BYTES = 1_048_576  # the gate's 1 MiB cap
+MAX_DIMENSION = 1024  # the gate's width/height cap, in pixels
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PICTURE_NAME = "kitten.png"
+
+
+def png_dimensions(data: bytes) -> tuple[int, int]:
+    """Read the width and height out of the PNG IHDR chunk.
+
+    The IHDR chunk follows the 8-byte signature: a 4-byte length, the
+    chunk name "IHDR", then width and height as big-endian uint32.
+    """
+    if len(data) < 24 or data[12:16] != b"IHDR":
+        raise SystemExit(f"error: {PICTURE_NAME} has no readable IHDR chunk")
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    return width, height
 
 
 def load_picture() -> bytes:
@@ -36,6 +50,12 @@ def load_picture() -> bytes:
         raise SystemExit(
             f"error: {PICTURE_NAME} is {len(data)} bytes, over the "
             f"{MAX_BYTES}-byte gate limit"
+        )
+    width, height = png_dimensions(data)
+    if width > MAX_DIMENSION or height > MAX_DIMENSION:
+        raise SystemExit(
+            f"error: {PICTURE_NAME} is {width}x{height}, over the "
+            f"{MAX_DIMENSION}x{MAX_DIMENSION} gate limit"
         )
     return data
 

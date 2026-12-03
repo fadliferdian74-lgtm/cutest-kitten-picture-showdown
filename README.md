@@ -25,6 +25,7 @@ It is built to the judge brief, in the brief's own order:
 ## How it runs
 
 `main.py` (Python, standard library only) ships the picture as
-`kitten.png` (768 × 768 PNG, 869,400 bytes), verifies the PNG signature
-and the 1 MiB gate limit, and writes the image byte for byte to
-`/output/entry.png`. Same bytes on every run.
+`kitten.png` (768 × 768 PNG, 869,400 bytes), verifies the PNG signature,
+the 1 MiB size limit and the 1024 × 1024 dimension limit by reading the
+IHDR chunk, and writes the image byte for byte to `/output/entry.png`.
+Same bytes on every run.
